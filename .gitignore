@@ -1,0 +1,40 @@
+# ============================================================
+# FinansialKu - .gitignore (root)
+# ============================================================
+
+# ---------- File environment (RAHASIA, jangan pernah di-commit) ----------
+.env
+.env.*
+!.env.example
+src/.env
+src/.env.*
+!src/.env.example
+
+# ---------- Dependensi ----------
+src/vendor/
+src/node_modules/
+
+# ---------- Laravel specific ----------
+src/storage/*.key
+src/storage/logs/*
+src/storage/framework/cache/data/*
+src/storage/framework/sessions/*
+src/storage/framework/views/*
+
+# Simpan .gitignore milik Laravel
+src/public/build/
+src/public/hot
+src/public/storage
+src/storage/framework/testing
+
+# ---------- Docker ----------
+.docker/
+docker/mysql/data/
+
+# ---------- OS / Editor ----------
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+*.log

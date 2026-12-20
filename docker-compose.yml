@@ -1,0 +1,106 @@
+# ============================================================
+# FinansialKu – Personal Finance & Budgeting App
+# Docker Compose untuk Ubuntu Server 24.04 LTS
+# Topologi: web (nginx) -> app (Laravel PHP-FPM) -> db (MySQL 8)
+# Database memakai named volume => data persisten walau container di-restart/rebuild.
+# ============================================================
+
+name: finansialku
+
+services:
+
+  # ----------------------------------------------------------
+  # WEB APP - Reverse proxy (Nginx)
+  # Satu-satunya port yang dibuka ke publik (0.0.0.0) agar bisa
+  # diakses dari browser PC lain di jaringan lokal (LAN / VirtualBox).
+  # ----------------------------------------------------------
+  web:
+    image: nginx:1.27-alpine
+    container_name: finansialku-web
+    restart: unless-stopped
+    ports:
+      # 0.0.0.0 => mendengarkan di semua antarmuka jaringan
+      - "0.0.0.0:${APP_PORT:-8080}:80"
+    volumes:
+      - ./docker/app/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - finansialku-net
+
+  # ----------------------------------------------------------
+  # WEB APP - Backend (Laravel / PHP-FPM)
+  # Aplikasi di-build ke dalam image (bukan bind-mount) agar
+  # deploy di server bersih dan konsisten. Storage dipersistenkan
+  # lewat named volume (log, session, cache).
+  # ----------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    image: finansialku-app:latest
+    container_name: finansialku-app
+    restart: unless-stopped
+    environment:
+      # Host database selalu "db" (nama service MySQL di network ini)
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: ${DB_DATABASE:-finansialku}
+      DB_USERNAME: ${DB_USERNAME:-finansialku}
+      DB_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di file .env (cp .env.example .env)}
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_NAME: ${APP_NAME:-FinansialKu}
+      SESSION_DRIVER: file
+      SESSION_LIFETIME: "120"
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stderr
+    volumes:
+      - app_storage:/var/www/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - finansialku-net
+
+  # ----------------------------------------------------------
+  # DATABASE - MySQL 8.0
+  # Data disimpan di named volume `db_data` (tidak hilang saat restart).
+  # Port 3306 hanya dibuka ke localhost server (untuk akses admin).
+  # ----------------------------------------------------------
+  db:
+    image: mysql:8.0
+    container_name: finansialku-db
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Isi DB_ROOT_PASSWORD di file .env}
+      MYSQL_DATABASE: ${DB_DATABASE:-finansialku}
+      MYSQL_USER: ${DB_USERNAME:-finansialku}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di file .env}
+      TZ: Asia/Jakarta
+    ports:
+      # Hanya terlihat dari server itu sendiri (aman dari LAN)
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - finansialku-net
+
+networks:
+  finansialku-net:
+    driver: bridge
+
+volumes:
+  db_data:
+    name: finansialku_db_data
+  app_storage:
+    name: finansialku_app_storage

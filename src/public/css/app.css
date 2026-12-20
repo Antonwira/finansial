@@ -1,0 +1,159 @@
+/* ============================================================
+   FinansialKu - CSS (Tahap 2: versi fungsional & ringan)
+   UI/UX lengkap & responsif menyusul di Tahap 3.
+   ============================================================ */
+:root {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* ----- Topbar ----- */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: #0f172a;
+    color: #fff;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.topbar .brand { font-weight: 700; font-size: 18px; }
+.topbar nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.topbar nav a { color: #cbd5e1; text-decoration: none; }
+.topbar nav a:hover { color: #fff; }
+.topbar .user { color: #93c5fd; font-size: 14px; }
+
+.container { max-width: 1060px; margin: 24px auto; padding: 0 16px; }
+
+.inline { display: inline-flex; align-items: center; gap: 8px; }
+.inline form, form.inline { display: inline-flex; align-items: center; gap: 8px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.stack-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+
+/* ----- Flash & notifikasi ----- */
+.flash { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+.flash.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.flash.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.flash ul { margin: 0; padding-left: 18px; }
+
+/* ----- Kartu & panel ----- */
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.cards.compact { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.card.stat { display: flex; flex-direction: column; gap: 4px; }
+.card .label { color: var(--muted); font-size: 13px; }
+.card .money { font-size: 18px; font-weight: 700; }
+.money.income { color: var(--green); }
+.money.expense { color: var(--red); }
+
+.page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.page-head h1 { margin: 0; }
+
+/* ----- Grid bulan (Tahap 2 sederhana) ----- */
+.month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.month-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; text-decoration: none; color: var(--text);
+    display: flex; flex-direction: column; gap: 6px; transition: box-shadow .15s;
+}
+.month-card:hover { box-shadow: 0 6px 18px rgba(15,23,42,.12); }
+.month-card .month-name { font-weight: 700; margin-bottom: 4px; }
+.month-card .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.month-card .row b { color: var(--text); }
+.month-card .row.total b { font-size: 14px; }
+.month-card .row.total span { font-weight: 600; }
+.month-card.empty { background: #f8fafc; opacity: .8; }
+.month-card.empty .no-data { color: var(--muted); font-size: 13px; font-style: italic; padding: 8px 0; text-align: center; }
+.month-card.good .row.total b { color: var(--green); }
+.month-card.warn .row.total b { color: var(--red); }
+
+/* ----- Form ----- */
+label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 500; }
+label small { font-weight: 400; color: var(--muted); }
+input, select {
+    padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; background: #fff; color: var(--text);
+}
+input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.span-2 { grid-column: span 2; }
+label.checkbox { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
+.checkbox input { width: auto; }
+
+/* ----- Tombol ----- */
+.btn {
+    display: inline-block; border: 1px solid var(--border); background: #fff; color: var(--text);
+    padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; text-decoration: none;
+}
+.btn:hover { background: #f1f5f9; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { background: var(--primary-dark); }
+.btn.secondary { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.danger { color: var(--red); }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+.btn.tiny { padding: 3px 8px; font-size: 12px; }
+.btn-link { background: none; border: none; color: #cbd5e1; cursor: pointer; font-size: 14px; padding: 0; }
+.btn-link:hover { color: #fff; }
+
+/* ----- Tabel ----- */
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.table th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.table .right, td.right, th.right { text-align: right; }
+.table .actions { white-space: nowrap; }
+.table .actions form { display: inline-flex; }
+.row-archived { opacity: .6; }
+.muted { color: var(--muted); }
+.center { text-align: center; }
+
+/* ----- Badge ----- */
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; background: #e2e8f0; color: #334155; }
+.badge.income { background: #dcfce7; color: #166534; }
+.badge.expense { background: #fee2e2; color: #991b1b; }
+.badge.transfer { background: #dbeafe; color: #1e40af; }
+.badge.adjustment { background: #fef9c3; color: #854d0e; }
+.badge.fee { background: #f3e8ff; color: #6b21a8; }
+
+/* ----- Budget progress ----- */
+.budget-item { margin-bottom: 16px; }
+.budget-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+.budget-name { font-weight: 600; }
+.budget-amount { color: var(--muted); }
+.progress { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+.progress .bar { height: 100%; background: var(--green); }
+.progress .bar.warn { background: var(--amber); }
+.progress .bar.over { background: var(--red); }
+
+/* ----- Auth ----- */
+.auth-card { max-width: 380px; margin: 60px auto; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+.auth-card h2 { margin-top: 0; }
+
+details.inline-block { display: inline-block; position: relative; }
+details.inline-block summary { cursor: pointer; list-style: none; }
+details.inline-block summary::-webkit-details-marker { display: none; }
+details .stack-row { margin-top: 8px; padding: 8px; background: #f8fafc; border-radius: 8px; position: absolute; right: 0; z-index: 10; min-width: 320px; border: 1px solid var(--border); }
+
+@media (max-width: 640px) {
+    .topbar, .page-head { flex-direction: column; align-items: flex-start; }
+    .form-grid { grid-template-columns: 1fr; }
+    .span-2 { grid-column: span 1; }
+}
